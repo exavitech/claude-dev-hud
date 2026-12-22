@@ -12,7 +12,12 @@ command -v claude >/dev/null || { echo "claude CLI not found"; exit 1; }
 command -v git    >/dev/null || echo "note: git not found; the git segment will be hidden"
 mkdir -p "$CL"
 
-# 1. Status line script
+# 1. Status line script (keep a copy of one that differs: it may hold your own changes)
+if [ -f "$CL/statusline.js" ] && ! cmp -s "$KIT/statusline.js" "$CL/statusline.js"; then
+  B="$CL/statusline.js.bak.$(date +%Y%m%d%H%M%S)"
+  cp "$CL/statusline.js" "$B"
+  echo "note: your existing status line script was saved to $B"
+fi
 install -m 755 "$KIT/statusline.js" "$CL/statusline.js"
 echo "✓ status line script -> $CL/statusline.js"
 

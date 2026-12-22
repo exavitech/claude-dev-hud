@@ -40,23 +40,31 @@ Percentages are green below 70%, yellow from 70% and red from 90%.
 ### 2. Dev HUD side pane (Claude Code mod)
 
 ```
-Subagents (1)
-  ● Explore  running  Find auth handlers
+[ Agents ] [ Tools ] [ Usage ]
+Agents 1 running · 5 done · 1 failed  est. $0.84
+▸ ▶ Explore  1m12s  Haiku  41k  ctx 21%  14 calls  Find auth handlers
+▾ ✗ general-purpose  3m40s  Opus  88k  ctx 9%  31 calls  Fix the tests
+      failed · est. $0.52
+      ✗ Bash 3s npm test
+      [ Open transcript ]
 
-Tool calls 42 total · 1 failed
+Recent calls 342 total · 4 failed
 ▶ Bash 12s npm test
 ✓ Edit [Explore] 0s ~/site/app.cfm
-✗ Bash 3s git push
 ```
 
-- Live tool calls: running (▶), done (✓), failed (✗) or blocked (⊘), with duration and target
-- Running subagents, and which subagent made each call
-- A one-time toast when your 5-hour or weekly limit passes 90%
+- **Agents**: how many are running, done and failed, with each one's time, model, tokens, context use and tool calls. Press an agent for its current activity, last calls, estimated cost and answer, or to open its transcript. Finished agents stay listed
+- **Tools**: calls, time and failure rate for each tool, and the files edited with who edited them (edits made through shell commands are not seen)
+- **Usage**: when each limit would run out at your current pace, cost of the last turn, main chat against agents, and how long the prompt cache stays warm
+- With the pane closed, running and failed agents show under the prompt, along with any limit due to run out before it resets
+- A notice by the prompt when an agent finishes, fails or has been quiet for 3 minutes, when a limit would run out within the hour, and when one passes 90%
 - Open it any time with **`/hud`**
+
+Costs are Claude Code's own estimates, not a bill. The forecast uses the last 30 minutes, or the average since the limit window began when there is too little history. Limits cover your whole account, so other sessions count too.
 
 ## Requirements
 
-- Claude Code **2.1.316 or later**, with a Claude subscription (the usage-limit figures appear only on subscription plans)
+- Claude Code **2.1.355 or later**, with a Claude subscription (the usage-limit figures appear only on subscription plans)
 - Node.js (for the status line)
 - git (optional; enables the branch segment)
 - Linux or macOS
@@ -96,7 +104,7 @@ This removes the side pane, the status line entry (your `settings.json` is backe
 
 ## Privacy
 
-Everything runs locally. The status line reads the JSON Claude Code passes it, plus your hostname, local IP and git status. Nothing is sent anywhere. Set `STATUSLINE_DEBUG=1` to save the last status line input to `~/.claude/statusline-last.json` for troubleshooting.
+Everything runs locally. The side pane reads this session's agents, tool calls and usage from Claude Code, and keeps short extracts for the session only. The status line reads the JSON Claude Code passes it, plus your hostname, local IP and git status. Nothing is sent anywhere. Set `STATUSLINE_DEBUG=1` to save the last status line input to `~/.claude/statusline-last.json` for troubleshooting.
 
 ## License
 

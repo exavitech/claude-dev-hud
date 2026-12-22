@@ -1,0 +1,5 @@
+# Machine-specific notes
+CLAUDE.local.md
+# Written by Claude Code when it loads the mod from a folder
+plugins/*/tsconfig.json
+plugins/*/.claude-plugin/types/
