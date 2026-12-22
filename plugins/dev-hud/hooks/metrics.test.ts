@@ -158,6 +158,22 @@ describe('forecast', () => {
     const at = forecast([{ at: NOW - 40 * MIN, percent: 20 }, { at: NOW, percent: 50 }], window(50), NOW)
     expect(Math.round(((at ?? 0) - NOW) / MIN)).toBe(50)
   })
+  test('one weekly percent in half an hour is no forecast', () => {
+    const DAY = 24 * HOUR
+    const weekly = { kind: 'seven_day', percentUsed: 1, resetsAt: NOW + 6 * DAY + 17 * HOUR }
+    const samples = [{ at: NOW - 30 * MIN, percent: 0 }, { at: NOW, percent: 1 }]
+    expect(runsOutAt(weekly, samples, NOW)).toBe(null)
+  })
+  test('the weekly limit goes by its average, not the last half hour', () => {
+    // 60% in 3 days: the other 40% takes 2 days.
+    const weekly = { kind: 'seven_day', percentUsed: 60, resetsAt: NOW + 96 * HOUR }
+    const samples = [{ at: NOW - 30 * MIN, percent: 55 }, { at: NOW, percent: 60 }]
+    expect(runsOutAt(weekly, samples, NOW)).toBe(NOW + 48 * HOUR)
+  })
+  test('a barely used limit is not forecast', () => {
+    const limit = { kind: 'five_hour', percentUsed: 5, resetsAt: NOW + 290 * MIN }
+    expect(runsOutAt(limit, [], NOW)).toBe(null)
+  })
   test('only running out before the reset counts', () => {
     const limit = (percentUsed: number, left: number) => ({ kind: 'five_hour', percentUsed, resetsAt: NOW + left })
     expect(runsOutAt(limit(50, 3 * HOUR), [], NOW)).toBe(NOW + 2 * HOUR)

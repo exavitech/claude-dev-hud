@@ -1,6 +1,6 @@
 {
   "name": "dev-hud",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Side pane to follow subagents, tool calls, edited files, cost and usage limits, with a forecast of when a limit runs out",
   "author": { "name": "Exavitech", "url": "https://exavitech.com" },
   "homepage": "https://github.com/exavitech/claude-dev-hud",

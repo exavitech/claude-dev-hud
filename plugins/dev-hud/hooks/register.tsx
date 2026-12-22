@@ -149,9 +149,10 @@ async function beat($: EngineInterface) {
   for (const l of u.limits) {
     const at = runsOutAt(l, u.samples[l.kind] ?? [], now)
     if (at === null || l.percentUsed >= 100) continue
-    soon.push(`${limitName(l.kind)} limit out in ~${age(at - now)}`)
+    const reset = `resets in ${age((l.resetsAt ?? now) - now)}`
+    soon.push(`${limitName(l.kind)} limit may run out in ~${age(at - now)} (${reset})`)
     if (at - now <= SOON_MS) {
-      toastOnce($, `out:${l.kind}@${l.resetsAt}`, `At this pace the ${limitName(l.kind)} limit runs out in ~${age(at - now)}`)
+      toastOnce($, `out:${l.kind}@${l.resetsAt}`, `At this pace the ${limitName(l.kind)} limit runs out in ~${age(at - now)} (${reset})`)
     }
   }
 

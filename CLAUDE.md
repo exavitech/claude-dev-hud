@@ -40,7 +40,7 @@ Never test `install.sh` against a real home folder. It replaces `~/.claude/statu
 - **Agents:** the engine drops finished agents from `$.agent.list()`, so `mergeAgents()` keeps every one. An agent that vanishes before its result is seen is `ended`, not `completed`. Only the 50 newest finished agents keep their answer extract.
 - **Tool calls:** the `tool.call` hook feeds two things: a display list capped at 100 (`keepCalls`, never drops a running call) and uncapped per-tool totals. Take totals from the second, never from the list.
 - **Usage:** `syncUsage()` reads `$.session.usage()`. A changed `startedAt` means `/clear`, so the figures start over.
-- **Forecast:** `forecast()` uses the pace of the last 30 minutes once it spans 10, else the average since the window began. Limits are account-wide, so other sessions count.
+- **Forecast:** for the 5-hour window, `forecast()` uses the pace of the last 30 minutes once it spans 10, else the average since the window began. The weekly window always uses the average: readings are whole percents, so one step in 30 minutes once read as "out in 2 days" at 1% used. `runsOutAt()` gives nothing below 10% used. Limits are account-wide, so other sessions count.
 - **Last-turn cost** is the change in session cost over the turn, so it includes agents running at that time.
 
 ## Rules

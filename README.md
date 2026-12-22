@@ -60,7 +60,7 @@ Recent calls 342 total · 4 failed
 - A notice by the prompt when an agent finishes, fails or has been quiet for 3 minutes, when a limit would run out within the hour, and when one passes 90%
 - Open it any time with **`/hud`**
 
-Costs are Claude Code's own estimates, not a bill. The forecast uses the last 30 minutes, or the average since the limit window began when there is too little history. Limits cover your whole account, so other sessions count too.
+Costs are Claude Code's own estimates, not a bill. The forecast is a guess at when you would run out, not when the limit resets. It starts once 10% is used. The 5-hour one uses the last 30 minutes, or the average since the window began when there is too little history; the weekly one always uses the average. Limits cover your whole account, so other sessions count too.
 
 ## Requirements
 
