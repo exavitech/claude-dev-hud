@@ -172,7 +172,7 @@ test('a limit about to run out warns once and shows while the pane is closed', a
   await start($)
   await clock.advance(3000)
   expect(world.toasts.filter(t => /5-hour limit runs out in ~1[45]m/.test(t)).length).toBe(1)
-  expect(world.status).toMatch(/^1 failed · 5-hour limit out in ~1[45]m/)
+  expect(world.status).toMatch(/^1 failed · 5-hour limit may run out in ~1[45]m\d+s \(resets in (4h00m|3h59m)\)/)
   world.isPaneShown = true
   await clock.advance(1000)
   expect(world.status).toBe(undefined)

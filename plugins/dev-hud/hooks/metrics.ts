@@ -7,6 +7,8 @@ const KEEP_CALLS = 100
 const KEEP_SAMPLES = 180
 const RECENT_MS = 30 * MINUTE
 const MIN_SPAN_MS = 10 * MINUTE
+const DAY_MS = 1440 * MINUTE
+const MIN_USED = 10
 export const STUCK_MS = 3 * MINUTE
 
 export const FINAL: ReadonlySet<AgentState> = new Set<AgentState>(['completed', 'failed', 'killed', 'ended'])
@@ -111,23 +113,26 @@ export function forecast(samples: readonly Sample[], window: LimitWindow, now: n
   const used = window.percentUsed
   if (used >= 100) return now
   // The last half hour's pace, once it spans ten minutes; else the window's average.
+  // A window of days always takes its average: readings are whole percents, so one
+  // step in half an hour would read as a limit gone in two days.
   // A reading holds until the next one, so an older one says where the half hour began.
   const start = now - RECENT_MS
   const first = samples.filter(s => s.at <= start).pop() ?? samples[0]
-  const from = first && now - first.at >= MIN_SPAN_MS
+  const from = window.lengthMs <= DAY_MS && first && now - first.at >= MIN_SPAN_MS
     ? { at: Math.max(first.at, start), percent: first.percent }
     : { at: window.resetsAt - window.lengthMs, percent: 0 }
   const pace = (used - from.percent) / (now - from.at)
   return pace > 0 && Number.isFinite(pace) ? now + (100 - used) / pace : null
 }
 
-const LENGTH_MS: Record<string, number> = { five_hour: 300 * MINUTE, seven_day: 7 * 1440 * MINUTE }
+const LENGTH_MS: Record<string, number> = { five_hour: 300 * MINUTE, seven_day: 7 * DAY_MS }
 
-// When a limit runs out, if that comes before it resets; else null.
+// When a limit runs out, if that comes before it resets; else null. A barely
+// used limit has no forecast: too little to judge a pace by.
 export function runsOutAt(limit: Limit, samples: readonly Sample[], now: number): number | null {
   const lengthMs = LENGTH_MS[limit.kind]
   const { resetsAt } = limit
-  if (!lengthMs || !resetsAt || resetsAt <= now) return null
+  if (!lengthMs || !resetsAt || resetsAt <= now || limit.percentUsed < MIN_USED) return null
   const at = forecast(samples, { ...limit, resetsAt, lengthMs }, now)
   return at !== null && at < resetsAt ? at : null
 }
